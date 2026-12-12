@@ -1,0 +1,10 @@
+[Unit]
+Description=Restart seplos_bms after the Seplos RS485 adapter is (re)plugged
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# give the by-id symlink a moment to appear
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/docker restart seplos_bms

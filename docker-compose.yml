@@ -1,0 +1,23 @@
+# Passive Seplos BMS V3 link-bus listener -> Home Assistant MQTT.
+# The serial port is opened O_RDONLY: the container cannot transmit on the battery bus.
+services:
+  seplos_bms:
+    build: .
+    image: seplos-bms:local
+    container_name: seplos_bms
+    restart: unless-stopped
+    network_mode: host
+    devices:
+      # use the by-id path of your adapter (ls /dev/serial/by-id/)
+      - /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyBMS
+    group_add:
+      - "20"                    # dialout on Debian/Raspberry Pi OS: owns the tty
+    read_only: true
+    env_file: .env              # see .env.example
+    environment:
+      SERIAL: /dev/ttyBMS
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

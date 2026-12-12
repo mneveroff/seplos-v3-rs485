@@ -1,0 +1,4 @@
+# Restart the seplos_bms container whenever the CH340 RS485 adapter
+# (Seplos battery link bus) is plugged in. Docker can't restart the container
+# itself while /dev/serial/by-id/... is missing, so after a replug it stays down.
+ACTION=="add", SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEL_ID}=="7523", TAG+="systemd", ENV{SYSTEMD_WANTS}+="seplos-bms-replug.service"
