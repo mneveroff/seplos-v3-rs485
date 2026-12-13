@@ -8,6 +8,51 @@ It never transmits, so it is safe next to an inverter that is already talking to
 
 Status: running on one installation (four 5.12 kWh packs with Seplos V3 BMSes behind a Sunsynk hybrid, December 2026).
 
+![Four packs charging at different rates, with individual charge bars, temperatures, cell spreads and balancing states](docs/packs.png)
+
+## Home Assistant dashboard
+
+[Download the three-view dashboard](examples/dashboard.yaml) or copy the raw YAML into the **Raw configuration editor** of a new, empty dashboard.
+It uses built-in Home Assistant cards and the default MQTT entity IDs.
+The example is for four packs and was tested on Home Assistant 2026.12.2.
+
+- **Packs** shows which packs are contributing and how they share the load.
+  Positive power means charging.
+  A pack can still report data with both switches off.
+  The online count requires at least one switch on, while available energy counts only packs with the discharge switch on.
+  If a pack stops reporting, the stack totals cover only the remaining packs.
+- **Cells** reads the 16 voltages from each spread sensor’s `cells` attribute.
+  Arrows mark the lowest and highest cells within each pack, including ties.
+  A lightning bolt marks each cell the BMS is balancing.
+  You can leave the 64 individual cell sensors disabled.
+- **Trends** compares the last 24 hours in five-minute intervals.
+  Charge and power use averages, while spread and temperature use maxima so brief peaks remain visible.
+  The charts fill in as Home Assistant records statistics.
+
+For another stack size, change the expected count in the Packs header, add or remove pack sections under Packs and Cells, and adjust each chart’s entity list under Trends.
+
+<details>
+<summary>All 64 cells and a day of pack history</summary>
+
+![Cell voltages in four numbered grids, with the lowest and highest readings marked](docs/cells.png)
+
+![Pack charge, power, cell spread and hottest cell across a day](docs/trends.png)
+
+</details>
+
+<details>
+<summary>MQTT device cards for the stack and one pack</summary>
+
+| Battery | Battery pack 1 |
+| --- | --- |
+| ![Stack sensors](docs/stack-sensors.png) | ![One pack’s sensors](docs/pack-sensors.png) |
+
+The stack screenshot also shows three local Home Assistant helpers (`Battery power`, `Charged` and `Discharged`).
+The dashboard uses only the MQTT entities.
+The feed’s signed reading is labelled `Power`.
+
+</details>
+
 ## Why passive
 
 In a multi-pack Seplos V3 stack, pack 1 is the Modbus master on the internal RS485 link bus.
@@ -82,4 +127,4 @@ The register map follows Seplos's "SEPLOS-3.0 RS485 Modbus RTU" protocol documen
 
 ## Licence
 
-To be decided before this repository is made public.
+[MIT](LICENSE)

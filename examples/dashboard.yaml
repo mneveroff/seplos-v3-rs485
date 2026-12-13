@@ -1,0 +1,594 @@
+views:
+- title: Packs
+  path: packs
+  type: sections
+  max_columns: 2
+  badges:
+  - type: entity
+    entity: sensor.battery_packs_online
+    name: Online
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:battery-check
+    color: teal
+  - type: entity
+    entity: binary_sensor.battery_problem
+    name: Stack
+    show_name: true
+    show_state: true
+    show_icon: true
+  - type: entity
+    entity: sensor.battery_soc
+    name: Charge
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:battery
+    color: teal
+  - type: entity
+    entity: sensor.battery_available_kwh
+    name: Available
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:battery-arrow-down-outline
+    color: blue
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 1
+      heading_style: title
+      icon: mdi:battery-outline
+      badges:
+      - type: entity
+        entity: sensor.battery_pack1_state
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: binary_sensor.battery_pack1_problem
+        show_state: true
+        show_icon: true
+    - type: tile
+      entity: sensor.battery_pack1_soc
+      name: State of charge
+      icon: mdi:battery
+      color: teal
+      grid_options:
+        columns: 12
+      features:
+      - type: bar-gauge
+        min: 0
+        max: 100
+      features_position: bottom
+    - type: tile
+      entity: sensor.battery_pack1_power
+      name: Power
+      icon: mdi:lightning-bolt
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack1_temp_max
+      name: Hottest cell
+      icon: mdi:thermometer
+      color: deep-orange
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack1_cell_delta_mv
+      name: Cell spread
+      icon: mdi:arrow-expand-vertical
+      color: blue
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.battery_pack1_balancing
+      name: Balancing
+      icon: mdi:scale-balance
+      color: purple
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack1_alarm_text
+      name: BMS alarms
+      icon: mdi:alert-outline
+      color: red
+      grid_options:
+        columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.battery_pack1_alarm_text
+        state_not: none
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 2
+      heading_style: title
+      icon: mdi:battery-outline
+      badges:
+      - type: entity
+        entity: sensor.battery_pack2_state
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: binary_sensor.battery_pack2_problem
+        show_state: true
+        show_icon: true
+    - type: tile
+      entity: sensor.battery_pack2_soc
+      name: State of charge
+      icon: mdi:battery
+      color: teal
+      grid_options:
+        columns: 12
+      features:
+      - type: bar-gauge
+        min: 0
+        max: 100
+      features_position: bottom
+    - type: tile
+      entity: sensor.battery_pack2_power
+      name: Power
+      icon: mdi:lightning-bolt
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack2_temp_max
+      name: Hottest cell
+      icon: mdi:thermometer
+      color: deep-orange
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack2_cell_delta_mv
+      name: Cell spread
+      icon: mdi:arrow-expand-vertical
+      color: blue
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.battery_pack2_balancing
+      name: Balancing
+      icon: mdi:scale-balance
+      color: purple
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack2_alarm_text
+      name: BMS alarms
+      icon: mdi:alert-outline
+      color: red
+      grid_options:
+        columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.battery_pack2_alarm_text
+        state_not: none
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 3
+      heading_style: title
+      icon: mdi:battery-outline
+      badges:
+      - type: entity
+        entity: sensor.battery_pack3_state
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: binary_sensor.battery_pack3_problem
+        show_state: true
+        show_icon: true
+    - type: tile
+      entity: sensor.battery_pack3_soc
+      name: State of charge
+      icon: mdi:battery
+      color: teal
+      grid_options:
+        columns: 12
+      features:
+      - type: bar-gauge
+        min: 0
+        max: 100
+      features_position: bottom
+    - type: tile
+      entity: sensor.battery_pack3_power
+      name: Power
+      icon: mdi:lightning-bolt
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack3_temp_max
+      name: Hottest cell
+      icon: mdi:thermometer
+      color: deep-orange
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack3_cell_delta_mv
+      name: Cell spread
+      icon: mdi:arrow-expand-vertical
+      color: blue
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.battery_pack3_balancing
+      name: Balancing
+      icon: mdi:scale-balance
+      color: purple
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack3_alarm_text
+      name: BMS alarms
+      icon: mdi:alert-outline
+      color: red
+      grid_options:
+        columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.battery_pack3_alarm_text
+        state_not: none
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 4
+      heading_style: title
+      icon: mdi:battery-outline
+      badges:
+      - type: entity
+        entity: sensor.battery_pack4_state
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: binary_sensor.battery_pack4_problem
+        show_state: true
+        show_icon: true
+    - type: tile
+      entity: sensor.battery_pack4_soc
+      name: State of charge
+      icon: mdi:battery
+      color: teal
+      grid_options:
+        columns: 12
+      features:
+      - type: bar-gauge
+        min: 0
+        max: 100
+      features_position: bottom
+    - type: tile
+      entity: sensor.battery_pack4_power
+      name: Power
+      icon: mdi:lightning-bolt
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack4_temp_max
+      name: Hottest cell
+      icon: mdi:thermometer
+      color: deep-orange
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack4_cell_delta_mv
+      name: Cell spread
+      icon: mdi:arrow-expand-vertical
+      color: blue
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.battery_pack4_balancing
+      name: Balancing
+      icon: mdi:scale-balance
+      color: purple
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.battery_pack4_alarm_text
+      name: BMS alarms
+      icon: mdi:alert-outline
+      color: red
+      grid_options:
+        columns: 12
+      visibility:
+      - condition: state
+        entity: sensor.battery_pack4_alarm_text
+        state_not: none
+  header:
+    card:
+      type: markdown
+      text_only: true
+      content: |-
+        {% set w = states('sensor.battery_power') | float(none) %}
+        {% set packs = 'sensor.battery_packs_online' %}
+        {% set count = state_attr(packs, 'packs_reporting') if has_value(packs) else none %}
+        {% if w == none or count == none %}
+        **Stack data unavailable**
+        {% else %}
+        **{% if w == 0 %}Idle{% else %}{{ 'Charging' if w > 0 else 'Discharging' }} at {{ '%.2f' | format(w | abs / 1000) }} kW{% endif %}** &nbsp; · &nbsp; {{ count }} of 4 packs reporting{% if count < 4 %} · Partial totals{% endif %}
+        {% endif %}
+    layout: center
+    badges_position: bottom
+    badges_wrap: wrap
+- title: Cells
+  path: cells
+  type: sections
+  max_columns: 2
+  badges:
+  - type: entity
+    entity: sensor.battery_cell_min_v
+    name: Lowest
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:arrow-down
+  - type: entity
+    entity: sensor.battery_cell_max_v
+    name: Highest
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:arrow-up
+  - type: entity
+    entity: sensor.battery_cell_delta_max_mv
+    name: Worst spread
+    show_name: true
+    show_state: true
+    show_icon: true
+    icon: mdi:arrow-expand-vertical
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 1
+      heading_style: title
+      icon: mdi:grid
+      badges:
+      - type: entity
+        entity: sensor.battery_pack1_cell_delta_mv
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: sensor.battery_pack1_state
+        show_state: true
+        show_icon: true
+    - type: markdown
+      content: |-
+        {% set source = 'sensor.battery_pack1_cell_delta_mv' %}
+        {% set cells = state_attr(source, 'cells') %}
+        {% set balancing = state_attr(source, 'balancing_cells') or [] %}
+        {% if has_value(source) and cells is sequence and cells | count == 16 %}
+        <table width="100%">
+        {% for row in cells | batch(4) %}
+        {% set n = loop.index0 * 4 %}
+        <tr>
+        {% for v in row %}
+        {% set idx = n + loop.index %}
+        <td align="center"><small>{{ '%02d' | format(idx) }}{% if idx in balancing %} ⚡{% endif %}</small><br>{% if v == cells | min and v != cells | max %}<b>↓{% elif v == cells | max and v != cells | min %}<b>↑{% endif %}{{ '%.3f' | format(v) }}{% if v in [cells | min, cells | max] and cells | min != cells | max %}</b>{% endif %}</td>
+        {% endfor %}
+        </tr>
+        {% endfor %}
+        </table>
+        {% else %}
+        Cell readings unavailable.
+        {% endif %}
+      grid_options:
+        columns: 12
+        rows: auto
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 2
+      heading_style: title
+      icon: mdi:grid
+      badges:
+      - type: entity
+        entity: sensor.battery_pack2_cell_delta_mv
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: sensor.battery_pack2_state
+        show_state: true
+        show_icon: true
+    - type: markdown
+      content: |-
+        {% set source = 'sensor.battery_pack2_cell_delta_mv' %}
+        {% set cells = state_attr(source, 'cells') %}
+        {% set balancing = state_attr(source, 'balancing_cells') or [] %}
+        {% if has_value(source) and cells is sequence and cells | count == 16 %}
+        <table width="100%">
+        {% for row in cells | batch(4) %}
+        {% set n = loop.index0 * 4 %}
+        <tr>
+        {% for v in row %}
+        {% set idx = n + loop.index %}
+        <td align="center"><small>{{ '%02d' | format(idx) }}{% if idx in balancing %} ⚡{% endif %}</small><br>{% if v == cells | min and v != cells | max %}<b>↓{% elif v == cells | max and v != cells | min %}<b>↑{% endif %}{{ '%.3f' | format(v) }}{% if v in [cells | min, cells | max] and cells | min != cells | max %}</b>{% endif %}</td>
+        {% endfor %}
+        </tr>
+        {% endfor %}
+        </table>
+        {% else %}
+        Cell readings unavailable.
+        {% endif %}
+      grid_options:
+        columns: 12
+        rows: auto
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 3
+      heading_style: title
+      icon: mdi:grid
+      badges:
+      - type: entity
+        entity: sensor.battery_pack3_cell_delta_mv
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: sensor.battery_pack3_state
+        show_state: true
+        show_icon: true
+    - type: markdown
+      content: |-
+        {% set source = 'sensor.battery_pack3_cell_delta_mv' %}
+        {% set cells = state_attr(source, 'cells') %}
+        {% set balancing = state_attr(source, 'balancing_cells') or [] %}
+        {% if has_value(source) and cells is sequence and cells | count == 16 %}
+        <table width="100%">
+        {% for row in cells | batch(4) %}
+        {% set n = loop.index0 * 4 %}
+        <tr>
+        {% for v in row %}
+        {% set idx = n + loop.index %}
+        <td align="center"><small>{{ '%02d' | format(idx) }}{% if idx in balancing %} ⚡{% endif %}</small><br>{% if v == cells | min and v != cells | max %}<b>↓{% elif v == cells | max and v != cells | min %}<b>↑{% endif %}{{ '%.3f' | format(v) }}{% if v in [cells | min, cells | max] and cells | min != cells | max %}</b>{% endif %}</td>
+        {% endfor %}
+        </tr>
+        {% endfor %}
+        </table>
+        {% else %}
+        Cell readings unavailable.
+        {% endif %}
+      grid_options:
+        columns: 12
+        rows: auto
+  - type: grid
+    cards:
+    - type: heading
+      heading: Pack 4
+      heading_style: title
+      icon: mdi:grid
+      badges:
+      - type: entity
+        entity: sensor.battery_pack4_cell_delta_mv
+        show_state: true
+        show_icon: true
+      - type: entity
+        entity: sensor.battery_pack4_state
+        show_state: true
+        show_icon: true
+    - type: markdown
+      content: |-
+        {% set source = 'sensor.battery_pack4_cell_delta_mv' %}
+        {% set cells = state_attr(source, 'cells') %}
+        {% set balancing = state_attr(source, 'balancing_cells') or [] %}
+        {% if has_value(source) and cells is sequence and cells | count == 16 %}
+        <table width="100%">
+        {% for row in cells | batch(4) %}
+        {% set n = loop.index0 * 4 %}
+        <tr>
+        {% for v in row %}
+        {% set idx = n + loop.index %}
+        <td align="center"><small>{{ '%02d' | format(idx) }}{% if idx in balancing %} ⚡{% endif %}</small><br>{% if v == cells | min and v != cells | max %}<b>↓{% elif v == cells | max and v != cells | min %}<b>↑{% endif %}{{ '%.3f' | format(v) }}{% if v in [cells | min, cells | max] and cells | min != cells | max %}</b>{% endif %}</td>
+        {% endfor %}
+        </tr>
+        {% endfor %}
+        </table>
+        {% else %}
+        Cell readings unavailable.
+        {% endif %}
+      grid_options:
+        columns: 12
+        rows: auto
+  header:
+    card:
+      type: markdown
+      text_only: true
+      content: '**Cell voltages (V)** &nbsp; · &nbsp; ↓ Lowest in pack &nbsp; ↑ Highest in pack &nbsp; ⚡ Balancing'
+    layout: center
+    badges_position: bottom
+    badges_wrap: wrap
+- title: Trends
+  path: trends
+  type: sections
+  max_columns: 2
+  badges: []
+  sections:
+  - type: grid
+    cards:
+    - type: statistics-graph
+      title: State of charge
+      chart_type: line
+      days_to_show: 1
+      period: 5minute
+      stat_types:
+      - mean
+      entities:
+      - entity: sensor.battery_pack1_soc
+        name: Pack 1
+      - entity: sensor.battery_pack2_soc
+        name: Pack 2
+      - entity: sensor.battery_pack3_soc
+        name: Pack 3
+      - entity: sensor.battery_pack4_soc
+        name: Pack 4
+      grid_options:
+        columns: 12
+        rows: 5
+  - type: grid
+    cards:
+    - type: statistics-graph
+      title: Power per pack
+      chart_type: line
+      days_to_show: 1
+      period: 5minute
+      stat_types:
+      - mean
+      entities:
+      - entity: sensor.battery_pack1_power
+        name: Pack 1
+      - entity: sensor.battery_pack2_power
+        name: Pack 2
+      - entity: sensor.battery_pack3_power
+        name: Pack 3
+      - entity: sensor.battery_pack4_power
+        name: Pack 4
+      grid_options:
+        columns: 12
+        rows: 5
+  - type: grid
+    cards:
+    - type: statistics-graph
+      title: Cell voltage spread
+      chart_type: line
+      days_to_show: 1
+      period: 5minute
+      stat_types:
+      - max
+      entities:
+      - entity: sensor.battery_pack1_cell_delta_mv
+        name: Pack 1
+      - entity: sensor.battery_pack2_cell_delta_mv
+        name: Pack 2
+      - entity: sensor.battery_pack3_cell_delta_mv
+        name: Pack 3
+      - entity: sensor.battery_pack4_cell_delta_mv
+        name: Pack 4
+      grid_options:
+        columns: 12
+        rows: 5
+  - type: grid
+    cards:
+    - type: statistics-graph
+      title: Hottest cell
+      chart_type: line
+      days_to_show: 1
+      period: 5minute
+      stat_types:
+      - max
+      entities:
+      - entity: sensor.battery_pack1_temp_max
+        name: Pack 1
+      - entity: sensor.battery_pack2_temp_max
+        name: Pack 2
+      - entity: sensor.battery_pack3_temp_max
+        name: Pack 3
+      - entity: sensor.battery_pack4_temp_max
+        name: Pack 4
+      grid_options:
+        columns: 12
+        rows: 5
