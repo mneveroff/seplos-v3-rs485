@@ -1,8 +1,12 @@
 # seplos-v3-passive-mqtt
 
 A **listen-only** reader for stacks of Seplos BMS V3 battery packs.
-A USB RS485 adapter is tapped onto the packs' internal link bus.
-The service decodes the traffic that is already there and publishes it to Home Assistant over MQTT with discovery.
+**Check the box before buying an adapter.**
+One USB-to-RS485 cable supplied with our Fogstar stack let us read all four packs.
+We plugged it into a spare RS485 link port on the stack and a USB port on a Raspberry Pi.
+No splicing or separate adapter was needed.
+
+The reader listens to the messages the batteries already exchange and publishes the readings to Home Assistant over MQTT with discovery.
 
 **Tested on four [Fogstar Energy Stackable 48 V 5.12 kWh batteries](https://www.fogstar.co.uk/products/fogstar-energy-stackable-5kwh-battery) with Seplos V3 boards.**
 One Home Assistant device represents the stack and each pack gets its own device.
@@ -19,7 +23,7 @@ Only the first row has been tested with this reader.
 
 | Manufacturer and model | Evidence | What to check |
 | --- | --- | --- |
-| Fogstar Energy Stackable 48 V 5.12 kWh | **Confirmed on one four-pack installation** | Seplos V3, 16 cell groups per pack, addresses 1–4. A CH340 USB RS485 adapter received all three data blocks. |
+| Fogstar Energy Stackable 48 V 5.12 kWh | **Confirmed on one four-pack installation** | Seplos V3, 16 cell groups per pack, addresses 1–4. The supplied USB cable received all three data blocks. |
 | Seplos [Mason V3 48 V](https://www.fogstar.co.uk/a/knowledge-hub/seplos-diy-kits/seplos-mason-v3-48v-bms) and DIY stacks with a [Seplos 3.0 16S 200 A board](https://www.fogstar.co.uk/a/knowledge-hub/battery-management-systems-bms/seplos-smart-bms-30-16s200a-specification-sheet) | **Plausible, untested** | Confirm the installed board revision, bus speed and data blocks. A Mason enclosure alone does not identify the BMS. |
 | [NKON ESS Pro EVE 51.2 V 16.1 kWh](https://www.nkon.nl/en/thuisbatterij/nkon-ess-pro-51-2v-16-1kwh-thuisbatterij.html) | **Unverified lead** | NKON lists a Seplos BMS and 16 cell groups. The listing does not establish V3 or the required pack traffic. |
 
@@ -100,10 +104,20 @@ A pack goes unavailable when its data is older than `STALE_AFTER` seconds.
 
 ## Hardware
 
-- The tested adapter is a CH340-based USB RS485 device on Linux.
-- Connect it to A/B of the packs' link bus (the RS485 ports used to chain the packs together), for example with a spare link port or a splitter.
-- Bus settings: Modbus RTU, 19200 8N1. Check your pack's manual for the RJ45 pinout of the link port.
-- Leave the adapter's termination resistor off, if it has a jumper for one: it is a tap, not an end of the bus.
+Look for a **USB-to-RS485 monitoring cable** with a USB plug at one end and an RJ45 plug at the other.
+The adapter is built into the cable.
+Linux recognised ours as a CH340 USB serial device (`1a86:7523`).
+The short RJ45-to-RJ45 leads between batteries serve a different purpose and stay in place.
+
+Use a spare **battery-to-battery RS485 port** on the stack and leave the inverter’s CAN connection alone.
+The [Fogstar Stackable manual](https://cdn.shopify.com/s/files/1/1347/0997/files/5.12kWh_48V_Stackable_Manual_JUN26.pdf?v=1787668878#page=26) identifies the pack link ports as `RS485A` and `RS485B` in section 7.2.4.
+Follow the manual’s power-down instructions before connecting cables.
+The RJ45 sockets carry serial data, so keep them off your Ethernet network.
+
+Box contents can vary.
+If yours has no USB lead, ready-made cables are sold separately.
+For example, [Fogstar lists RJ45-to-USB cables for Seplos Mason kits](https://www.fogstar.co.uk/products/rj45-to-usb-cable) with different V2 and V3 options.
+Check the RS485 pinout for your exact battery and BMS revision before ordering.
 
 ## Setup
 
