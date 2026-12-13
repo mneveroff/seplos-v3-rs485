@@ -51,6 +51,18 @@ class DiscoveryTests(unittest.TestCase):
         self.feed(block(2, 1, 18), reader.STALE + 2)
         self.assertEqual(reader.detected_addresses(self.packs, reader.STALE + 2), ())
 
+    def test_receipt_time_tracks_oldest_required_block(self):
+        self.feed(report(1), 1)
+        self.feed(report(2), 5)
+        self.feed(block(1, 4, 36), 7)
+        states = {n: reader.pack_state(p, 8) for n, p in self.packs.items()}
+        stack = reader.stack_state(states)
+        self.assertEqual(stack["oldest_block_at"], "1970-01-01T00:00:01Z")
+        states[1] = reader.pack_state(self.packs[1], 1 + reader.STALE)
+        stack = reader.stack_state(states)
+        self.assertEqual(stack["oldest_block_at"], "1970-01-01T00:00:05Z")
+        self.assertEqual(stack["packs_reporting"], 1)
+
     def test_fixed_count_limits_addresses(self):
         with patch.object(reader, "PACKS", 2):
             self.feed(report(2) + report(3))

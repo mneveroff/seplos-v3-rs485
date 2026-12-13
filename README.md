@@ -115,6 +115,24 @@ Discovery starts over whenever the reader restarts, so a silent pack cannot be c
 For a known stack with consecutive addresses, set a fixed count such as `PACKS=4` to expect addresses 1 through 4 even when one is missing.
 The standalone default is four.
 
+## Monitoring the feed
+
+Subscribe to `seplos/status`, `seplos/stack/availability` and `seplos/packN/availability` for the connection, stack and individual packs (replace N with the address).
+Require both connection and data availability to be online.
+Compare `packs_reporting` in `seplos/stack/state` with the expected physical count even in automatic mode.
+Home Assistant exposes the count as an attribute on `sensor.battery_packs_online`.
+A green Problem indicator can coexist with a missing pack.
+
+The stack and pack state messages include `oldest_block_at`, the UTC receipt time of the oldest required block still contributing to that reading.
+Publishing unchanged data does not advance this timestamp.
+For a 60-second stale timeout, check that the timestamp is present and less than 60 seconds old as well as checking the count.
+A stalled monitor or a retained message after reconnect can otherwise hide a gap.
+The optional Home Assistant timestamp sensors `sensor.battery_oldest_block_at` and `sensor.battery_pack1_oldest_block_at` are disabled by default to limit recorder writes.
+
+Configure notifications in the system consuming these signals.
+If upgrading a deployment with direct HTTP push monitoring, move those alerts to a subscriber before switching readers.
+The reader no longer sends monitoring webhooks.
+
 ## Hardware
 
 Look for a **USB-to-RS485 monitoring cable** with a USB plug at one end and an RJ45 plug at the other.

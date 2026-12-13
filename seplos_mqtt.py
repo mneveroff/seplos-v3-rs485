@@ -11,7 +11,7 @@ Frames are recognised by CRC and keyed by (address, function, byte count):
 Pack 1 broadcasts its own blocks unasked; packs 2..N answer pack 1's polls.
 Register map: Seplos "SEPLOS-3.0 RS485 Modbus RTU" protocol document.
 """
-import json, os, select, struct, sys, termios, threading, time, urllib.parse, urllib.request
+import json, os, select, struct, sys, termios, threading, time
 
 import paho.mqtt.client as mqtt
 
@@ -20,7 +20,6 @@ MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")
 MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 MQTT_USER = os.environ.get("MQTT_USER")
 MQTT_PASS = os.environ.get("MQTT_PASS")
-KUMA_URL = os.environ.get("KUMA_PUSH_URL", "")  # http://host:3001/api/push/<token>
 
 
 def configured_count(value):
@@ -35,7 +34,6 @@ PACKS = configured_count(os.environ.get("PACKS", "4"))
 PACK_MODEL = os.environ.get("PACK_MODEL", "Seplos BMS V3")
 PUB_EVERY = float(os.environ.get("PUBLISH_INTERVAL", "10"))
 STALE = float(os.environ.get("STALE_AFTER", "60"))
-KUMA_EVERY = 60.0
 BASE = "seplos"
 DISC = "homeassistant"
 
@@ -182,6 +180,8 @@ def pack_state(p, now):
     if not all(k in p and now - p[k] < STALE for k in ("t_pia", "t_pib", "t_pic")):
         return None
     s = dict(p["pia"])
+    oldest = min(p["t_pia"], p["t_pib"], p["t_pic"])
+    s["oldest_block_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(oldest))
     s.update(p["pib"])
     s.update({k: v for k, v in p["pic"].items() if k != "raw"})
     s["alarm_text"] = ", ".join(s["alarms"]) if s["alarms"] else "none"
@@ -197,6 +197,7 @@ def stack_state(states):
     cap = sum(s["capacity_ah"] for s in live) or 1
     return {
         "packs_reporting": len(live),
+        "oldest_block_at": min(s["oldest_block_at"] for s in live),
         "packs_online": sum(1 for s in live if s["discharge_fet"] or s["charge_fet"]),
         "packs_off": [n for n, s in states.items() if s and s["state"] == "off"],
         "voltage": round(sum(s["voltage"] for s in live) / len(live), 2),
@@ -221,6 +222,7 @@ def S(key, name, unit=None, dc=None, sc="measurement", prec=None, icon=None, en=
 
 
 PACK_SENSORS = [
+    S("oldest_block_at", "Oldest current block", dc="timestamp", sc=None, en=False, cat="diagnostic"),
     S("voltage", "Voltage", "V", "voltage", prec=2),
     S("current", "Current", "A", "current", prec=2),
     S("power", "Power", "W", "power", prec=0),
@@ -247,6 +249,7 @@ PACK_BINARY = [
     ("balancing", "Balancing", None),
 ]
 STACK_SENSORS = [
+    S("oldest_block_at", "Oldest current block", dc="timestamp", sc=None, en=False, cat="diagnostic"),
     S("soc", "State of charge", "%", "battery", prec=1),
     S("power", "Power", "W", "power", prec=0),
     S("charge_power", "Charge power", "W", "power", prec=0),
@@ -385,7 +388,7 @@ def main():
 
     framer, packs = Framer(), {}
     frames = 0
-    last_pub = last_kuma = 0.0
+    last_pub = 0.0
     last_note = time.time() - 3540
     while True:
         r, _, _ = select.select([fd], [], [], 1.0)
@@ -422,31 +425,19 @@ def main():
                     send_discovery()
             states = {n: pack_state(packs.get(n, {}), now) for n in addresses}
             for n, s in states.items():
+                if s:
+                    cli.publish(f"{BASE}/pack{n}/state", json.dumps(s), qos=0, retain=True)
                 av = "online" if s else "offline"
                 if avail_prev.get(n) != av:
                     cli.publish(f"{BASE}/pack{n}/availability", av, qos=1, retain=True)
                     avail_prev[n] = av
-                if s:
-                    cli.publish(f"{BASE}/pack{n}/state", json.dumps(s), qos=0, retain=True)
             stk = stack_state(states)
+            if stk:
+                cli.publish(f"{BASE}/stack/state", json.dumps(stk), qos=0, retain=True)
             av = "online" if stk else "offline"
             if avail_prev.get("stack") != av:
                 cli.publish(f"{BASE}/stack/availability", av, qos=1, retain=True)
                 avail_prev["stack"] = av
-            if stk:
-                cli.publish(f"{BASE}/stack/state", json.dumps(stk), qos=0, retain=True)
-            if KUMA_URL and now - last_kuma >= KUMA_EVERY:
-                last_kuma = now
-                ok = bool(stk) and cli.is_connected()
-                msg = (f"{stk['packs_reporting']} packs, {stk['packs_online']} online, SOC {stk['soc']}%, "
-                       f"{stk['power']} W" if stk else "no fresh battery data")
-                if not cli.is_connected():
-                    msg += "; MQTT disconnected"
-                q = urllib.parse.urlencode({"status": "up" if ok else "down", "msg": msg, "ping": ""})
-                try:
-                    urllib.request.urlopen(f"{KUMA_URL}?{q}", timeout=10).read()
-                except Exception as e:
-                    log("kuma push failed:", e)
             if now - last_note >= 3600:
                 last_note = now
                 log(f"{frames} frames decoded so far; packs reporting:",
