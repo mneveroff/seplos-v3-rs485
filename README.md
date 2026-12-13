@@ -4,11 +4,30 @@ A **listen-only** reader for stacks of Seplos BMS V3 battery packs.
 A USB RS485 adapter is tapped onto the packs' internal link bus.
 The service decodes the traffic that is already there and publishes it to Home Assistant over MQTT with discovery.
 
-It never transmits, so it is safe next to an inverter that is already talking to the batteries.
+**Tested on four [Fogstar Energy Stackable 48 V 5.12 kWh batteries](https://www.fogstar.co.uk/products/fogstar-energy-stackable-5kwh-battery) with Seplos V3 boards.**
+One Home Assistant device represents the stack and each pack gets its own device.
 
-Status: running on one installation (four 5.12 kWh packs with Seplos V3 BMSes behind a Sunsynk hybrid, December 2026).
+[Check compatibility](#battery-compatibility) · [Set up the reader](#setup) · [See example MQTT messages and a Home Assistant template](examples/README.md)
 
 ![Four packs charging at different rates, with individual charge bars, temperatures, cell spreads and balancing states](docs/packs.png)
+
+## Battery compatibility
+
+The deciding factor is the traffic **between packs**.
+The inverter brand and the protocol selected for the inverter connection do not establish compatibility.
+Only the first row has been tested with this reader.
+
+| Manufacturer and model | Evidence | What to check |
+| --- | --- | --- |
+| Fogstar Energy Stackable 48 V 5.12 kWh | **Confirmed on one four-pack installation** | Seplos V3, 16 cell groups per pack, addresses 1–4. A CH340 USB RS485 adapter received all three data blocks. |
+| Seplos [Mason V3 48 V](https://www.fogstar.co.uk/a/knowledge-hub/seplos-diy-kits/seplos-mason-v3-48v-bms) and DIY stacks with a [Seplos 3.0 16S 200 A board](https://www.fogstar.co.uk/a/knowledge-hub/battery-management-systems-bms/seplos-smart-bms-30-16s200a-specification-sheet) | **Plausible, untested** | Confirm the installed board revision, bus speed and data blocks. A Mason enclosure alone does not identify the BMS. |
+| [NKON ESS Pro EVE 51.2 V 16.1 kWh](https://www.nkon.nl/en/thuisbatterij/nkon-ess-pro-51-2v-16-1kwh-thuisbatterij.html) | **Unverified lead** | NKON lists a Seplos BMS and 16 cell groups. The listing does not establish V3 or the required pack traffic. |
+
+The reader expects 16 cell voltages, 19200 baud, 8N1 and pack addresses from 1 to `PACKS` (maximum 16).
+Each address must supply [three kinds of CRC-valid reply](#how-it-decodes) within the freshness window.
+It cannot initiate traffic on a silent single pack.
+It does not decode Seplos V2, JK or JBD protocols, or listen on the inverter’s CAN link.
+A separate JK balancer can coexist with a Seplos BMS, as on the tested Fogstar packs.
 
 ## Home Assistant dashboard
 
@@ -55,13 +74,13 @@ The feed’s signed reading is labelled `Power`.
 
 ## Why passive
 
-In a multi-pack Seplos V3 stack, pack 1 is the Modbus master on the internal RS485 link bus.
+On the tested stack, pack 1 is the Modbus master on the internal RS485 link bus.
 It polls packs 2…N and broadcasts its own data blocks unasked.
 Tools that poll the packs themselves have to become a second master on that bus, which risks collisions with pack 1.
 They usually need the stack split off from the inverter, or a separate port.
-Listening costs nothing: the data you'd ask for is already on the wire every few seconds.
+Each pack’s readings are already on the wire every few seconds.
 
-The serial port is opened `O_RDONLY`, so the process cannot transmit at all.
+The reader opens the serial port with `O_RDONLY` and never writes to it.
 
 ## What you get
 
@@ -81,17 +100,41 @@ A pack goes unavailable when its data is older than `STALE_AFTER` seconds.
 
 ## Hardware
 
-- Any USB RS485 adapter works; this was built with a CH340-based one.
+- The tested adapter is a CH340-based USB RS485 device on Linux.
 - Connect it to A/B of the packs' link bus (the RS485 ports used to chain the packs together), for example with a spare link port or a splitter.
 - Bus settings: Modbus RTU, 19200 8N1. Check your pack's manual for the RJ45 pinout of the link port.
 - Leave the adapter's termination resistor off, if it has a jumper for one: it is a tap, not an end of the bus.
 
 ## Setup
 
-1. Find your adapter: `ls /dev/serial/by-id/`, and put that path in `docker-compose.yml`.
-2. Create an MQTT user for it in Home Assistant.
-3. `cp .env.example .env`, fill it in (set `PACKS` to your pack count), `chmod 600 .env`, then `docker compose up -d --build`.
-4. Devices "Battery" and "Battery pack 1…N" appear under Settings → Devices & services → MQTT.
+1. On the Docker host, run `ls -l /dev/serial/by-id/`.
+   In [docker-compose.yml](docker-compose.yml), replace the host path before `:/dev/ttyBMS` with your adapter’s stable path.
+   Check the device group with `stat -Lc '%g' /dev/serial/by-id/YOUR_ADAPTER`.
+   If it differs from the example’s group 20, set `group_add` to the reported numeric group.
+2. Configure MQTT in Home Assistant and create a broker user for the reader.
+   From the repository root, create a private configuration file with `cp -n .env.example .env` and `chmod 600 .env`.
+3. Edit `.env` and set the broker details and pack count.
+   For example, a two-pack stack with addresses 1 and 2 uses the following settings.
+
+```dotenv
+MQTT_HOST=broker.example.org
+MQTT_PORT=1883
+MQTT_USER=seplos
+MQTT_PASS=replace-me
+PACKS=2
+PUBLISH_INTERVAL=10
+STALE_AFTER=60
+```
+
+4. Run `docker compose up -d --build`, then `docker compose logs --tail=30 seplos_bms`.
+   Look for `listening (read-only)`, an MQTT connection and a list like `packs reporting: [1, 2]`.
+   The addresses should match the physical stack.
+5. Under **Settings → Devices & services → MQTT**, look for **Battery**, **Battery pack 1** and **Battery pack 2**.
+   Compare each pack’s charge and voltage with its display.
+   [Check the MQTT topics and reporting count](examples/README.md) if the devices appear without readings.
+
+`PACK_MODEL` changes the displayed model only.
+Use one reader per MQTT broker with the current fixed client ID, discovery IDs and `seplos/` topics.
 
 ### Optional: restart after unplugging the adapter
 
@@ -118,6 +161,13 @@ Polls from the master are skipped, and replies are recognised by address, functi
 | fn 01, 18 bytes | PIC, 0x1200 × 144 coils (state, alarms, protections, FETs, balancing) |
 
 The register map follows Seplos's "SEPLOS-3.0 RS485 Modbus RTU" protocol document.
+
+## Reporting another model
+
+Please open an issue with the pack brand and exact model, BMS revision and firmware if known, number of packs, adapter chipset and which addresses reported.
+Include whether the voltage, charge, direction of power and 16 cell readings agree with the pack displays.
+Partial results help too.
+Omit serials, QR codes, credentials, raw captures and photos of labels.
 
 ## Credits and related work
 
