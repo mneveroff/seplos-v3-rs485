@@ -2,8 +2,8 @@
 
 A **listen-only** reader for stacks of Seplos BMS V3 battery packs.
 **Check the box before buying an adapter.**
-One USB-to-RS485 cable supplied with our Fogstar stack let us read all four packs.
-We plugged it into a spare RS485 link port on the stack and a USB port on a Raspberry Pi.
+A USB-to-RS485 cable was supplied with the four Fogstar battery packs.
+Plugging it into a spare RS485 link port on the stack and a USB port on a Raspberry Pi was enough to read all four packs.
 No splicing or separate adapter was needed.
 
 The reader listens to the messages the batteries already exchange and publishes the readings to Home Assistant over MQTT with discovery.
@@ -27,7 +27,7 @@ Only the first row has been tested with this reader.
 | Seplos [Mason V3 48 V](https://www.fogstar.co.uk/a/knowledge-hub/seplos-diy-kits/seplos-mason-v3-48v-bms) and DIY stacks with a [Seplos 3.0 16S 200 A board](https://www.fogstar.co.uk/a/knowledge-hub/battery-management-systems-bms/seplos-smart-bms-30-16s200a-specification-sheet) | **Plausible, untested** | Confirm the installed board revision, bus speed and data blocks. A Mason enclosure alone does not identify the BMS. |
 | [NKON ESS Pro EVE 51.2 V 16.1 kWh](https://www.nkon.nl/en/thuisbatterij/nkon-ess-pro-51-2v-16-1kwh-thuisbatterij.html) | **Unverified lead** | NKON lists a Seplos BMS and 16 cell groups. The listing does not establish V3 or the required pack traffic. |
 
-The reader expects 16 cell voltages, 19200 baud, 8N1 and pack addresses from 1 to `PACKS` (maximum 16).
+The reader expects 16 cell voltages, 19200 baud, 8N1 and pack addresses from 1 to 16.
 Each address must supply [three kinds of CRC-valid reply](#how-it-decodes) within the freshness window.
 It cannot initiate traffic on a silent single pack.
 It does not decode Seplos V2, JK or JBD protocols, or listen on the inverter’s CAN link.
@@ -102,11 +102,24 @@ For the stack (device "Battery"):
 
 A pack goes unavailable when its data is older than `STALE_AFTER` seconds.
 
+## Automatic pack discovery
+
+Choose the USB adapter connected to the battery stack and set `PACKS=auto`.
+The reader listens only on that port.
+An adapter ID identifies the USB chip, so it cannot tell a battery cable from another serial device.
+
+Each address appears in Home Assistant once all three Seplos V3 data blocks have arrived with valid checksums within `STALE_AFTER` seconds.
+Packs can join later and addresses can have gaps.
+A pack that stops reporting stays visible as unavailable.
+Discovery starts over whenever the reader restarts, so a silent pack cannot be counted at startup.
+For a known stack with consecutive addresses, set a fixed count such as `PACKS=4` to expect addresses 1 through 4 even when one is missing.
+The standalone default is four.
+
 ## Hardware
 
 Look for a **USB-to-RS485 monitoring cable** with a USB plug at one end and an RJ45 plug at the other.
 The adapter is built into the cable.
-Linux recognised ours as a CH340 USB serial device (`1a86:7523`).
+Linux recognised the supplied cable as a CH340 USB serial device (`1a86:7523`).
 The short RJ45-to-RJ45 leads between batteries serve a different purpose and stay in place.
 
 Use a spare **battery-to-battery RS485 port** on the stack and leave the inverter’s CAN connection alone.

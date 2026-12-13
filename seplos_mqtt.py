@@ -2,7 +2,7 @@
 """Passive Seplos BMS V3 link-bus listener -> MQTT (Home Assistant discovery).
 
 The serial port is a tap on the packs' internal RS485 link bus, where pack 1 is
-the live Modbus master (19200 8N1).  We open it O_RDONLY and NEVER transmit:
+the live Modbus master (19200 8N1).  The reader opens it with O_RDONLY:
 any write would collide with the master's polls.
 
 Frames are recognised by CRC and keyed by (address, function, byte count):
@@ -11,7 +11,7 @@ Frames are recognised by CRC and keyed by (address, function, byte count):
 Pack 1 broadcasts its own blocks unasked; packs 2..N answer pack 1's polls.
 Register map: Seplos "SEPLOS-3.0 RS485 Modbus RTU" protocol document.
 """
-import json, os, select, struct, sys, termios, time, urllib.parse, urllib.request
+import json, os, select, struct, sys, termios, threading, time, urllib.parse, urllib.request
 
 import paho.mqtt.client as mqtt
 
@@ -21,7 +21,17 @@ MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 MQTT_USER = os.environ.get("MQTT_USER")
 MQTT_PASS = os.environ.get("MQTT_PASS")
 KUMA_URL = os.environ.get("KUMA_PUSH_URL", "")  # http://host:3001/api/push/<token>
-PACKS = int(os.environ.get("PACKS", "4"))
+
+
+def configured_count(value):
+    if value.lower() == "auto":
+        return None
+    if not value.isdecimal() or not 1 <= int(value) <= 16:
+        raise ValueError("PACKS must be auto or a number from 1 to 16")
+    return int(value)
+
+
+PACKS = configured_count(os.environ.get("PACKS", "4"))
 PACK_MODEL = os.environ.get("PACK_MODEL", "Seplos BMS V3")
 PUB_EVERY = float(os.environ.get("PUBLISH_INTERVAL", "10"))
 STALE = float(os.environ.get("STALE_AFTER", "60"))
@@ -119,7 +129,7 @@ class Framer:
 def decode(packs, fr, now):
     a, f, n = fr[0], fr[1], fr[2]
     body = fr[3:3 + n]
-    if not 1 <= a <= PACKS:
+    if not 1 <= a <= (PACKS or 16):
         return
     p = packs.setdefault(a, {})
     if f == 4 and n == 36:
@@ -252,7 +262,15 @@ STACK_SENSORS = [
 ]
 
 
-def disc_payloads():
+def detected_addresses(packs, now, known=()):
+    """Only a complete, fresh set of three blocks identifies a new pack."""
+    fresh = {n for n, p in packs.items() if pack_state(p, now) is not None}
+    return tuple(sorted(fresh.union(known)))
+
+
+def disc_payloads(addresses=None):
+    if addresses is None:
+        addresses = range(1, (PACKS or 0) + 1)
     out = []
     avail = [{"topic": f"{BASE}/status"}]
 
@@ -281,7 +299,7 @@ def disc_payloads():
                 " 'packs_reporting': value_json.packs_reporting} | tojson }}")
         return c
 
-    for n in range(1, PACKS + 1):
+    for n in addresses:
         device = dev(f"seplos_pack{n}", f"Battery pack {n}", PACK_MODEL)
         st = f"{BASE}/pack{n}/state"
         al = avail + [{"topic": f"{BASE}/pack{n}/availability"}]
@@ -304,7 +322,7 @@ def disc_payloads():
                 c["json_attributes_template"] = "{{ {'alarms': value_json.alarms, 'state': value_json.state} | tojson }}"
             out.append((f"{DISC}/binary_sensor/seplos_pack{n}/{key}/config", c))
 
-    device = dev("seplos_stack", "Battery", f"{PACKS} x {PACK_MODEL} (passive link-bus tap)")
+    device = dev("seplos_stack", "Battery", f"{len(addresses)} x {PACK_MODEL} (passive link-bus tap)")
     st = f"{BASE}/stack/state"
     al = avail + [{"topic": f"{BASE}/stack/availability"}]
     for s in STACK_SENSORS:
@@ -334,22 +352,31 @@ def main():
         cli.username_pw_set(MQTT_USER, MQTT_PASS)
     cli.will_set(f"{BASE}/status", "offline", qos=1, retain=True)
 
+    addresses = tuple(range(1, (PACKS or 0) + 1))
+    if PACKS is None:
+        log("waiting for complete Seplos V3 reports on the selected port")
+
+    reconnect = threading.Event()
+    rediscover = threading.Event()
+
     def send_discovery():
-        for topic, payload in disc_payloads():
+        if not addresses:
+            return
+        for topic, payload in disc_payloads(addresses):
             cli.publish(topic, json.dumps(payload), qos=1, retain=True)
         log("discovery published")
 
     def on_connect(c, userdata, flags, rc, props=None):
         log("mqtt connected rc", rc)
         if not rc.is_failure:
-            c.publish(f"{BASE}/status", "online", qos=1, retain=True)
             c.subscribe(f"{DISC}/status")
-            send_discovery()
+            reconnect.set()
 
     def on_message(c, userdata, msg):
         if msg.topic == f"{DISC}/status" and msg.payload == b"online":
-            send_discovery()                         # HA restarted
+            rediscover.set()                         # HA restarted
 
+    avail_prev = {}
     cli.on_connect = on_connect
     cli.on_message = on_message
     cli.reconnect_delay_set(2, 60)
@@ -360,7 +387,6 @@ def main():
     frames = 0
     last_pub = last_kuma = 0.0
     last_note = time.time() - 3540
-    avail_prev = {}
     while True:
         r, _, _ = select.select([fd], [], [], 1.0)
         now = time.time()
@@ -371,9 +397,30 @@ def main():
             for fr in framer.feed(data):
                 decode(packs, fr, now)
                 frames += 1
-        if now - last_pub >= PUB_EVERY:
+        # Keep address changes and retained MQTT updates on the reader thread.
+        if reconnect.is_set():
+            reconnect.clear()
+            # In auto mode a previously discovered pack may be absent at boot.
+            for n in range(1, (PACKS or 16) + 1):
+                cli.publish(f"{BASE}/pack{n}/availability", "offline", qos=1, retain=True)
+            cli.publish(f"{BASE}/stack/availability", "offline", qos=1, retain=True)
+            avail_prev.clear()
+            cli.publish(f"{BASE}/status", "online", qos=1, retain=True)
+            rediscover.set()
+            last_pub = 0
+        if now - last_pub >= PUB_EVERY or rediscover.is_set():
             last_pub = now
-            states = {n: pack_state(packs.get(n, {}), now) for n in range(1, PACKS + 1)}
+            if PACKS is None:
+                detected = detected_addresses(packs, now, addresses)
+                if detected != addresses:
+                    addresses = detected
+                    log("detected Seplos V3 pack addresses:", list(addresses))
+                    rediscover.set()
+            if rediscover.is_set():
+                rediscover.clear()
+                if cli.is_connected():
+                    send_discovery()
+            states = {n: pack_state(packs.get(n, {}), now) for n in addresses}
             for n, s in states.items():
                 av = "online" if s else "offline"
                 if avail_prev.get(n) != av:
