@@ -220,6 +220,13 @@ Omit serials, QR codes, credentials, raw captures and photos of labels.
   It was a useful reference while checking the register map.
   Use it if you'd rather run this on an ESP32 than on a Linux host.
 
+## Support my work
+
+If this project has helped you, you can [sponsor me on GitHub](https://github.com/sponsors/mneveroff) or [buy me a pint via Stripe or crypto](https://neveroff.dev/blog/2024-03-12-stripe-payment-link-file-download-with-email#support-me-directly).
+
+If you're in the UK and already planning to switch to Octopus Energy, you can use [my referral link](https://share.octopus.energy/vivid-trumpet-837).
+If your switch qualifies, both you and I receive account credit.
+
 ## Licence
 
 [MIT](LICENSE)
