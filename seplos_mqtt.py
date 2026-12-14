@@ -11,7 +11,7 @@ Frames are recognised by CRC and keyed by (address, function, byte count):
 Pack 1 broadcasts its own blocks unasked; packs 2..N answer pack 1's polls.
 Register map: Seplos "SEPLOS-3.0 RS485 Modbus RTU" protocol document.
 """
-import json, os, select, struct, sys, termios, threading, time
+import json, os, select, signal, struct, sys, termios, threading, time
 
 import paho.mqtt.client as mqtt
 
@@ -390,7 +390,14 @@ def main():
     frames = 0
     last_pub = 0.0
     last_note = time.time() - 3540
-    while True:
+    stopping = False
+
+    def stop(*_):
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, stop)
+    while not stopping:
         r, _, _ = select.select([fd], [], [], 1.0)
         now = time.time()
         if r:
@@ -442,6 +449,14 @@ def main():
                 last_note = now
                 log(f"{frames} frames decoded so far; packs reporting:",
                     [n for n, s in states.items() if s])
+
+    os.close(fd)
+    if cli.is_connected():
+        info = cli.publish(f"{BASE}/status", "offline", qos=1, retain=True)
+        if info.rc == mqtt.MQTT_ERR_SUCCESS:
+            info.wait_for_publish(timeout=2)
+            if info.is_published():
+                cli.disconnect()
 
 
 if __name__ == "__main__":
