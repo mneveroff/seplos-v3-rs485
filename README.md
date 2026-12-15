@@ -1,21 +1,42 @@
-# seplos-v3-passive-mqtt
+# Seplos V3 Passive MQTT
 
-[Home Assistant installation screenshots](docs/install/README.md)
+Monitor all four battery packs in Home Assistant through one USB-to-RS485 cable.
 
-A **listen-only** reader for stacks of Seplos BMS V3 battery packs.
+![Four packs showing charge, power, temperature, cell spread and balancing from USB alone](docs/packs.png)
+
+[Battery dashboard YAML](examples/dashboard.yaml) · [Installation screenshots](docs/install/README.md)
+
+The reader listens to traffic between packs and publishes it through MQTT discovery.
+The battery dashboard also includes cell voltages and 24-hour trends.
+It works without an inverter integration.
+
+## Add inverter readings
+
+![Unified dashboard with solar production, household demand, grid flow and four battery packs](docs/unified.png)
+
+[Unified dashboard YAML](examples/unified.yaml) · [All four demo views](https://github.com/mneveroff/home-assistant-apps/tree/main/examples/demo)
+
+Choose one source for the inverter readings.
+The battery cards stay the same.
+
+- **[E-Linter Local](https://github.com/mneveroff/elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
+  The example uses its default entity IDs.
+- **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
+  Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
+  It uses the `ss_` prefix and `sensor.ss_grid_ct_power` from the tested setup.
+  Match the entity IDs to your installation and verify the sign against a known import or export.
+
+## USB setup
+
 **Check the box before buying an adapter.**
 A USB-to-RS485 cable was supplied with the four Fogstar battery packs.
 Plugging it into a spare RS485 link port on the stack and a USB port on a Raspberry Pi was enough to read all four packs.
 No splicing or separate adapter was needed.
 
-The reader listens to the messages the batteries already exchange and publishes the readings to Home Assistant over MQTT with discovery.
-
 **Tested on four [Fogstar Energy Stackable 48 V 5.12 kWh batteries](https://www.fogstar.co.uk/products/fogstar-energy-stackable-5kwh-battery) with Seplos V3 boards.**
 One Home Assistant device represents the stack and each pack gets its own device.
 
 [Check compatibility](#battery-compatibility) · [Set up the reader](#setup) · [See example MQTT messages and a Home Assistant template](examples/README.md)
-
-![Four packs charging at different rates, with individual charge bars, temperatures, cell spreads and balancing states](docs/packs.png)
 
 ## Battery compatibility
 
