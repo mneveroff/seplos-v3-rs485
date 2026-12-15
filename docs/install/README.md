@@ -28,6 +28,7 @@ Leave **External MQTT broker** blank when using the Mosquitto app. For an extern
 
 1. Open **Configuration → Battery USB adapter** and note the devices already listed.
 2. Connect the battery link cable to the Home Assistant host. Reopen the selector and choose the new adapter, preferably its stable `/dev/serial/by-id/` path. Leave Zigbee and other radios alone. A CH340 label alone cannot identify the battery cable.
+   On narrow screens, long adapter names can run past the edge of the card. Rotate your phone or use a wider screen to compare the full paths before saving.
 3. Leave **Number of battery packs** on **auto** for discovery, or choose the known count to flag missing packs at startup. Keep the 10-second update interval and 60-second timeout. Select **Save**.
 
 ![Configuration example for Seplos V3 USB (RS485)](usb-3.png)
