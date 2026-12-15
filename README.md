@@ -36,6 +36,13 @@ If you need a broker, install **Mosquitto broker** from **Settings → Apps → 
 
 [Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](examples/dashboard.yaml)
 
+## Battery Stack Card
+
+[Compare packs side by side](https://github.com/mneveroff/battery-stack-card) and expand the cell voltages when needed.
+[Open the card in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mneveroff&repository=battery-stack-card&category=plugin) and add **Battery Stack Card** to your dashboard.
+The card finds the default pack sensors automatically.
+The sample YAML dashboard also works without the card.
+
 ## Battery compatibility
 
 Look for a **Seplos BMS 3.0**, 16 cells in series (16S) and an active RS485 link **between packs**.
