@@ -84,7 +84,8 @@ A report applies to the model and connection tested.
 Choose one source for the inverter readings.
 The battery cards stay the same.
 
-- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible logger over Ethernet or Wi-Fi.
+- **[E-Linter Direct](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here through the stock logger on a Sunsynk SYNK-5K-SG04LP1.
+  I tested the direct connection over Ethernet.
   The example uses its default entity IDs.
 - **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
   Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
