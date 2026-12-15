@@ -1,14 +1,17 @@
-# Seplos V3 Passive MQTT
+# Seplos V3 battery monitoring for Home Assistant over USB (RS485)
 
-Monitor all four battery packs in Home Assistant through one USB-to-RS485 cable.
+See each pack’s charge, power, temperature and cell voltages through one USB-to-RS485 cable.
 
 ![Four packs showing charge, power, temperature, cell spread and balancing from USB alone](docs/packs.png)
 
-[Battery dashboard YAML](examples/dashboard.yaml) · [Installation screenshots](docs/install/README.md)
+**Tested on four Fogstar Energy Stackable 5.12 kWh batteries.**
+One cable supplied with the stack was enough to read all 64 cells.
 
-The reader listens to traffic between packs and publishes it through MQTT discovery.
-The battery dashboard also includes cell voltages and 24-hour trends.
-It works without an inverter integration.
+The reader listens to the messages packs already exchange and publishes them through MQTT discovery.
+It never polls the batteries.
+A single pack that sends no traffic will give you no readings.
+
+[Check compatibility](#battery-compatibility) · [Home Assistant app](https://github.com/mneveroff/home-assistant-apps/tree/main/seplos) · [Docker setup](#setup) · [Dashboard YAML](examples/dashboard.yaml) · [Installation screenshots](docs/install/README.md)
 
 ## Add inverter readings
 
@@ -19,42 +22,33 @@ It works without an inverter integration.
 Choose one source for the inverter readings.
 The battery cards stay the same.
 
-- **[E-Linter Local](https://github.com/mneveroff/elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
+- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
   The example uses its default entity IDs.
 - **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
   Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
   It uses the `ss_` prefix and `sensor.ss_grid_ct_power` from the tested setup.
   Match the entity IDs to your installation and verify the sign against a known import or export.
 
-## USB setup
-
-**Check the box before buying an adapter.**
-A USB-to-RS485 cable was supplied with the four Fogstar battery packs.
-Plugging it into a spare RS485 link port on the stack and a USB port on a Raspberry Pi was enough to read all four packs.
-No splicing or separate adapter was needed.
-
-**Tested on four [Fogstar Energy Stackable 48 V 5.12 kWh batteries](https://www.fogstar.co.uk/products/fogstar-energy-stackable-5kwh-battery) with Seplos V3 boards.**
-One Home Assistant device represents the stack and each pack gets its own device.
-
-[Check compatibility](#battery-compatibility) · [Set up the reader](#setup) · [See example MQTT messages and a Home Assistant template](examples/README.md)
-
 ## Battery compatibility
 
-The deciding factor is the traffic **between packs**.
-The inverter brand and the protocol selected for the inverter connection do not establish compatibility.
-Only the first row has been tested with this reader.
+Look for a **Seplos BMS 3.0**, 16 cells in series (16S) and an active RS485 link **between packs**.
+An inverter RS485 port alone tells you very little about that link.
 
-| Manufacturer and model | Evidence | What to check |
+| Battery or board | Status | Evidence |
 | --- | --- | --- |
-| Fogstar Energy Stackable 48 V 5.12 kWh | **Confirmed on one four-pack installation** | Seplos V3, 16 cell groups per pack, addresses 1–4. The supplied USB cable received all three data blocks. |
-| Seplos [Mason V3 48 V](https://www.fogstar.co.uk/a/knowledge-hub/seplos-diy-kits/seplos-mason-v3-48v-bms) and DIY stacks with a [Seplos 3.0 16S 200 A board](https://www.fogstar.co.uk/a/knowledge-hub/battery-management-systems-bms/seplos-smart-bms-30-16s200a-specification-sheet) | **Plausible, untested** | Confirm the installed board revision, bus speed and data blocks. A Mason enclosure alone does not identify the BMS. |
-| [NKON ESS Pro EVE 51.2 V 16.1 kWh](https://www.nkon.nl/en/thuisbatterij/nkon-ess-pro-51-2v-16-1kwh-thuisbatterij.html) | **Unverified lead** | NKON lists a Seplos BMS and 16 cell groups. The listing does not establish V3 or the required pack traffic. |
+| [Fogstar Energy Stackable 48 V 5.12 kWh](https://www.fogstar.co.uk/products/fogstar-energy-stackable-5kwh-battery) | **Verified** | Four packs on one installation. The supplied cable received all three report types from addresses 1–4. |
+| Seplos [Mason 280](https://seplos.com/seplos-mason-280ah-48v-diy-battery-kit.html) or [280L](https://seplos.com/seplos-mason-280ah-48v-diy-lifepo4-battery-kit.html) with a V3 board | **Untested candidate** | Check the fitted board revision and confirm the packs exchange the reports below. Mason kits vary. |
+| Seplos B-48200-C (BMS16S200A-SP05B) | **Untested candidate** | [Another project](https://github.com/syssi/esphome-seplos-bms#supported-devices) reports V3 communication. Passive listening still needs a working pack link. |
+| [NKON ESS Eco 51.2 V 16.1 kWh](https://www.nkon.nl/en/nkon-ess-eco-s-51-2v-16-1kwh-thuisbatterij.html) | **Untested candidate** | NKON specifies Seplos V3 and RS485. It does not document the inter-pack reports. The [ESS Pro](https://www.nkon.nl/en/nkon-ess-pro-51-2v-16-1kwh-thuisbatterij.html) listing leaves the BMS version unspecified. |
 
-The reader expects 16 cell voltages, 19200 baud, 8N1 and pack addresses from 1 to 16.
-Each address must supply [three kinds of CRC-valid reply](#how-it-decodes) within the freshness window.
-It cannot initiate traffic on a silent single pack.
-It does not decode Seplos V2, JK or JBD protocols, or listen on the inverter’s CAN link.
-A separate JK balancer can coexist with a Seplos BMS, as on the tested Fogstar packs.
+[DpunktS’s ESPHome reader](https://github.com/DpunktS/seplos_v3_sniffer) also listens for these reports on multi-pack Seplos V3 systems.
+To verify a new model, check for Modbus RTU at 19,200 baud, 8N1, with addresses 1–16.
+Each pack must send [three valid replies](#how-it-decodes) within the freshness window.
+[Share the result](#reporting-another-model) if you try another stack.
+
+Seplos V2, JK and JBD protocols are outside this reader’s scope.
+Seplos V4 is unverified.
+A separate JK balancer can coexist with the Seplos BMS, as on the tested Fogstar packs.
 
 ## Home Assistant dashboard
 
@@ -157,6 +151,10 @@ If upgrading a deployment with direct HTTP push monitoring, move those alerts to
 The reader no longer sends monitoring webhooks.
 
 ## Hardware
+
+**Check the box before buying an adapter.**
+The tested Fogstar stack came with a cable that connected a spare RS485 link port directly to a USB port on a Raspberry Pi.
+No splicing or separate adapter was needed.
 
 Look for a **USB-to-RS485 monitoring cable** with a USB plug at one end and an RJ45 plug at the other.
 The adapter is built into the cable.
