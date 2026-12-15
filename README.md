@@ -2,6 +2,8 @@
 
 See each pack’s charge, power, temperature and cell voltages through one USB-to-RS485 cable.
 
+[Install in Home Assistant](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker)
+
 ![Four packs showing charge, power, temperature, cell spread and balancing from USB alone](docs/packs.png)
 
 **Tested on four Fogstar Energy Stackable 5.12 kWh batteries.**
@@ -11,23 +13,19 @@ The reader listens to the messages packs already exchange and publishes them thr
 It never polls the batteries.
 A single pack that sends no traffic will give you no readings.
 
-[Check compatibility](#battery-compatibility) · [Home Assistant app](https://github.com/mneveroff/home-assistant-apps/tree/main/seplos) · [Docker setup](#setup) · [Dashboard YAML](examples/dashboard.yaml) · [Installation screenshots](docs/install/README.md)
+## Installation
 
-## Add inverter readings
+Use **Home Assistant OS** with a running MQTT broker and the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/).
+If you need a broker, install **Mosquitto broker** from **Settings → Apps → Install app**, start it and confirm MQTT under **Settings → Devices & services**.
 
-![Unified dashboard with solar production, household demand, grid flow and four battery packs](docs/unified.png)
+[![Add the app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
 
-[Unified dashboard YAML](examples/unified.yaml) · [All four demo views](https://github.com/mneveroff/home-assistant-apps/tree/main/examples/demo)
+1. Click the button and confirm **Add**. To add it manually, open **Settings → Apps → Install app → ⋮ → Repositories**, paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
+2. Open **Settings → Apps → Install app**, search for **Seplos V3 USB (RS485)** and select **Install**. Leave the MQTT host blank if you use the Mosquitto app.
+3. Connect the [USB-to-RS485 cable](#hardware) to the Home Assistant host. In **Configuration**, select the adapter that appeared when you plugged it in. Leave pack discovery on **auto**.
+4. Save and start the app. Check **Log** for all expected packs, then open **Settings → Devices & services → MQTT** and look for **Battery** and **Battery pack N**.
 
-Choose one source for the inverter readings.
-The battery cards stay the same.
-
-- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
-  The example uses its default entity IDs.
-- **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
-  Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
-  It uses the `ss_` prefix and `sensor.ss_grid_ct_power` from the tested setup.
-  Match the entity IDs to your installation and verify the sign against a known import or export.
+[Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Installation screenshots](docs/install/README.md) · [Dashboard YAML](examples/dashboard.yaml)
 
 ## Battery compatibility
 
@@ -49,6 +47,22 @@ Each pack must send [three valid replies](#how-it-decodes) within the freshness 
 Seplos V2, JK and JBD protocols are outside this reader’s scope.
 Seplos V4 is unverified.
 A separate JK balancer can coexist with the Seplos BMS, as on the tested Fogstar packs.
+
+## Add inverter readings
+
+![Unified dashboard with solar production, household demand, grid flow and four battery packs](docs/unified.png)
+
+[Unified dashboard YAML](examples/unified.yaml) · [All four demo views](https://github.com/mneveroff/home-assistant-apps/tree/main/examples/demo)
+
+Choose one source for the inverter readings.
+The battery cards stay the same.
+
+- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
+  The example uses its default entity IDs.
+- **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
+  Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
+  It uses the `ss_` prefix and `sensor.ss_grid_ct_power` from the tested setup.
+  Match the entity IDs to your installation and verify the sign against a known import or export.
 
 ## Home Assistant dashboard
 
@@ -171,7 +185,7 @@ If yours has no USB lead, ready-made cables are sold separately.
 For example, [Fogstar lists RJ45-to-USB cables for Seplos Mason kits](https://www.fogstar.co.uk/products/rj45-to-usb-cable) with different V2 and V3 options.
 Check the RS485 pinout for your exact battery and BMS revision before ordering.
 
-## Setup
+## Standalone Docker
 
 1. On the Docker host, run `ls -l /dev/serial/by-id/`.
    In [docker-compose.yml](docker-compose.yml), replace the host path before `:/dev/ttyBMS` with your adapter’s stable path.
