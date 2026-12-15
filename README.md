@@ -1,8 +1,12 @@
 # Seplos V3 battery monitoring for Home Assistant over USB (RS485)
 
+[![HA apps release](https://img.shields.io/github/v/release/mneveroff/home-assistant-apps?include_prereleases&label=HA%20apps)](https://github.com/mneveroff/home-assistant-apps/releases)
+[![App image builds](https://img.shields.io/github/actions/workflow/status/mneveroff/home-assistant-apps/images.yml?event=push&label=app%20images)](https://github.com/mneveroff/home-assistant-apps/actions/workflows/images.yml)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 See each pack’s charge, power, temperature and cell voltages through one USB-to-RS485 cable.
 
-[Install in Home Assistant](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker)
+[Install in Home Assistant](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker) · [HA Community](https://community.home-assistant.io/t/1039835)
 
 ![Four packs showing charge, power, temperature, cell spread and balancing from USB alone](docs/packs.png)
 
@@ -50,6 +54,17 @@ Seplos V2, JK and JBD protocols are outside this reader’s scope.
 Seplos V4 is unverified.
 A separate JK balancer can coexist with the Seplos BMS, as on the tested Fogstar packs.
 
+## Community reports
+
+| Battery and BMS | Packs detected | Result | Report |
+| --- | --- | --- | --- |
+| No independent reports yet | | | |
+
+[Report your setup](https://github.com/mneveroff/seplos-v3-rs485/issues/new?template=compatibility.yml) · [Browse all reports](https://github.com/mneveroff/seplos-v3-rs485/issues?q=is%3Aissue%20label%3Acompatibility) · [Discuss on the HA forum](https://community.home-assistant.io/t/1039835)
+
+I’ll add results here after checking the hardware details.
+A report applies to the model and connection tested.
+
 ## Add inverter readings
 
 ![Unified dashboard with solar production, household demand, grid flow and four battery packs](docs/unified.png)
@@ -59,7 +74,7 @@ A separate JK balancer can coexist with the Seplos BMS, as on the tested Fogstar
 Choose one source for the inverter readings.
 The battery cards stay the same.
 
-- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible Ethernet logger.
+- **[E-Linter Local](https://github.com/mneveroff/sunsynk-elinter-local)** supplies the solar, house and grid readings shown here using a compatible logger over Ethernet or Wi-Fi.
   The example uses its default entity IDs.
 - **[KellerZA Sunsynk](https://github.com/kellerza/sunsynk)** reads a compatible inverter over RS485 Modbus and publishes to MQTT.
   Use the [Modbus dashboard YAML](examples/unified-modbus.yaml) for a single signed grid reading.
@@ -246,7 +261,7 @@ The register map follows Seplos's "SEPLOS-3.0 RS485 Modbus RTU" protocol documen
 
 ## Reporting another model
 
-Please open an issue with the pack brand and exact model, BMS revision and firmware if known, number of packs, adapter chipset and which addresses reported.
+[Open the compatibility form](https://github.com/mneveroff/seplos-v3-rs485/issues/new?template=compatibility.yml) with the pack brand and exact model, BMS revision and firmware if known, number of packs, adapter chipset and which addresses reported.
 Include whether the voltage, charge, direction of power and 16 cell readings agree with the pack displays.
 Partial results help too.
 Omit serials, QR codes, credentials, raw captures and photos of labels.
