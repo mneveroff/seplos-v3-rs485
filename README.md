@@ -1,5 +1,7 @@
 # seplos-v3-passive-mqtt
 
+[Home Assistant installation screenshots](docs/install/README.md)
+
 A **listen-only** reader for stacks of Seplos BMS V3 battery packs.
 **Check the box before buying an adapter.**
 A USB-to-RS485 cable was supplied with the four Fogstar battery packs.
