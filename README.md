@@ -15,6 +15,8 @@ A single pack that sends no traffic will give you no readings.
 
 ## Installation
 
+[Step-by-step installation with screenshots](docs/install/README.md)
+
 Use **Home Assistant OS** with a running MQTT broker and the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/).
 If you need a broker, install **Mosquitto broker** from **Settings → Apps → Install app**, start it and confirm MQTT under **Settings → Devices & services**.
 
@@ -25,7 +27,7 @@ If you need a broker, install **Mosquitto broker** from **Settings → Apps → 
 3. Connect the [USB-to-RS485 cable](#hardware) to the Home Assistant host. In **Configuration**, select the adapter that appeared when you plugged it in. Leave pack discovery on **auto**.
 4. Save and start the app. Check **Log** for all expected packs, then open **Settings → Devices & services → MQTT** and look for **Battery** and **Battery pack N**.
 
-[Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Installation screenshots](docs/install/README.md) · [Dashboard YAML](examples/dashboard.yaml)
+[Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](examples/dashboard.yaml)
 
 ## Battery compatibility
 
