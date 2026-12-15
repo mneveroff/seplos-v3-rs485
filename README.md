@@ -3,10 +3,13 @@
 [![HA apps release](https://img.shields.io/github/v/release/mneveroff/home-assistant-apps?include_prereleases&label=HA%20apps)](https://github.com/mneveroff/home-assistant-apps/releases)
 [![App image builds](https://img.shields.io/github/actions/workflow/status/mneveroff/home-assistant-apps/images.yml?event=push&label=app%20images)](https://github.com/mneveroff/home-assistant-apps/actions/workflows/images.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-mneveroff-ea4aaa)](https://github.com/sponsors/mneveroff)
 
 See each pack’s charge, power, temperature and cell voltages through one USB-to-RS485 cable.
 
-[Install in Home Assistant](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker) · [HA Community](https://community.home-assistant.io/t/1039835)
+[![Add the app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
+
+[Installation guide](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker) · [HA Community](https://community.home-assistant.io/t/1039835)
 
 ![Four packs showing charge, power, temperature, cell spread and balancing from USB alone](docs/packs.png)
 
@@ -17,6 +20,8 @@ The reader listens to the messages packs already exchange and publishes them thr
 It never polls the batteries.
 A single pack that sends no traffic will give you no readings.
 
+If this helped you, you can [sponsor me on GitHub](https://github.com/sponsors/mneveroff) or [buy me a pint](https://neveroff.dev/blog/2024-03-12-stripe-payment-link-file-download-with-email#support-me-directly).
+
 ## Installation
 
 [Step-by-step installation with screenshots](docs/install/README.md)
@@ -24,9 +29,7 @@ A single pack that sends no traffic will give you no readings.
 Use **Home Assistant OS** with a running MQTT broker and the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/).
 If you need a broker, install **Mosquitto broker** from **Settings → Apps → Install app**, start it and confirm MQTT under **Settings → Devices & services**.
 
-[![Add the app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
-
-1. Click the button and confirm **Add**. To add it manually, open **Settings → Apps → Install app → ⋮ → Repositories**, paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
+1. [Add the app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps) and confirm **Add**. To add it manually, open **Settings → Apps → Install app → ⋮ → Repositories**, paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
 2. Open **Settings → Apps → Install app**, search for **Seplos V3 USB (RS485)** and select **Install**. Leave the MQTT host blank if you use the Mosquitto app.
 3. Connect the [USB-to-RS485 cable](#hardware) to the Home Assistant host. In **Configuration**, select the adapter that appeared when you plugged it in. Leave pack discovery on **auto**.
 4. Save and start the app. Check **Log** for all expected packs, then open **Settings → Devices & services → MQTT** and look for **Battery** and **Battery pack N**.
@@ -60,7 +63,7 @@ A separate JK balancer can coexist with the Seplos BMS, as on the tested Fogstar
 | --- | --- | --- | --- |
 | No independent reports yet | | | |
 
-[Report your setup](https://github.com/mneveroff/seplos-v3-rs485/issues/new?template=compatibility.yml) · [Browse all reports](https://github.com/mneveroff/seplos-v3-rs485/issues?q=is%3Aissue%20label%3Acompatibility) · [Discuss on the HA forum](https://community.home-assistant.io/t/1039835)
+[Report your setup](https://github.com/mneveroff/home-assistant-apps/issues/new?template=seplos-usb.yml) · [Browse all reports](https://github.com/mneveroff/home-assistant-apps/issues?q=is%3Aissue%20label%3Acompatibility%20label%3Aseplos-usb) · [Discuss on the HA forum](https://community.home-assistant.io/t/1039835)
 
 I’ll add results here after checking the hardware details.
 A report applies to the model and connection tested.
@@ -261,7 +264,7 @@ The register map follows Seplos's "SEPLOS-3.0 RS485 Modbus RTU" protocol documen
 
 ## Reporting another model
 
-[Open the compatibility form](https://github.com/mneveroff/seplos-v3-rs485/issues/new?template=compatibility.yml) with the pack brand and exact model, BMS revision and firmware if known, number of packs, adapter chipset and which addresses reported.
+[Open the compatibility form](https://github.com/mneveroff/home-assistant-apps/issues/new?template=seplos-usb.yml) with the pack brand and exact model, BMS revision and firmware if known, number of packs, adapter chipset and which addresses reported.
 Include whether the voltage, charge, direction of power and 16 cell readings agree with the pack displays.
 Partial results help too.
 Omit serials, QR codes, credentials, raw captures and photos of labels.
