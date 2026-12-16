@@ -42,6 +42,7 @@ Select **Start** and open **Log**.
 
 Check **Log** for the selected port and detected pack addresses. Open **Settings → Devices & services → MQTT** and look for **Battery** and one **Battery pack N** device per physical pack.
 Check the reporting count against the stack and compare a pack’s charge with the battery display.
+[Compare the stack and pack device pages](../../README.md#stack-and-pack-readings).
 
 If no packs appear, confirm the selected port is free and the cable is connected to the battery link bus. Auto discovery listens only on the chosen adapter and needs complete reports from each pack. A running app alone does not confirm traffic.
 

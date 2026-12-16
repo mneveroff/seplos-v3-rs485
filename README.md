@@ -38,6 +38,16 @@ If you need a broker, install **Mosquitto broker** from **Settings → Apps → 
 
 [Manual installation](docs/install/README.md#manual-installation) · [Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](examples/dashboard.yaml)
 
+## Stack and pack readings
+
+Open **Battery** to see how many packs are online and how much energy is available.
+Open an individual pack to check its alarms, balancing and cell voltages.
+In this simulated four-pack example, the stack is charging at 1,712 W and pack 1 accounts for 439 W.
+
+| Whole stack | One pack |
+| --- | --- |
+| <img src="docs/stack-sensors.png" width="320" alt="Battery device with four packs online and a maximum cell spread of 5 mV"> | <img src="docs/pack-sensors.png" width="320" alt="Battery pack 1 showing charge, power, cell voltages, temperatures and alarm status"> |
+
 ## Battery Stack Card
 
 [Compare packs side by side](https://github.com/mneveroff/battery-stack-card) and expand the cell voltages when needed.
@@ -121,19 +131,6 @@ For another stack size, change the expected count in the Packs header, add or re
 ![Cell voltages in four numbered grids, with the lowest and highest readings marked](docs/cells.png)
 
 ![Pack charge, power, cell spread and hottest cell across a day](docs/trends.png)
-
-</details>
-
-<details>
-<summary>MQTT device cards for the stack and one pack</summary>
-
-| Battery | Battery pack 1 |
-| --- | --- |
-| ![Stack sensors](docs/stack-sensors.png) | ![One pack’s sensors](docs/pack-sensors.png) |
-
-The stack screenshot also shows three local Home Assistant helpers (`Battery power`, `Charged` and `Discharged`).
-The dashboard uses only the MQTT entities.
-The feed’s signed reading is labelled `Power`.
 
 </details>
 
