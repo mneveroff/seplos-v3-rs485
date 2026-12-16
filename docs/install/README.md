@@ -2,15 +2,16 @@
 
 You need a USB-to-RS485 adapter and a stack that already exchanges Seplos V3 messages between packs. The reader listens passively. A silent single pack will give no readings.
 
-## 1. Add the repository
+## 1. Open the app
 
 Use **Home Assistant OS** with a running MQTT broker and the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/).
 If you need a broker, install **Mosquitto broker** from **Settings → Apps → Install app**, start it and confirm MQTT under **Settings → Devices & services**.
 
-[![Add the app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
+[![Open Seplos V3 USB (RS485) in Home Assistant](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=b7fb3282_seplos_v3_passive_mqtt&repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
 
-1. Click the button and confirm **Add**. To add it manually, open **Settings → Apps → Install app → ⋮ → Repositories**, paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
-2. Return to **Settings → Apps → Install app** and search for **Seplos V3 USB (RS485)** under **Apps by @mneveroff**.
+Use the button to open **Seplos V3 USB (RS485)**.
+If Home Assistant asks to add the repository, select **Add**.
+If the button does not work, follow the [manual steps](#manual-installation).
 
 ## 2. Install the app
 
@@ -47,3 +48,11 @@ If no packs appear, confirm the selected port is free and the cable is connected
 Once the checks pass, enable **Start on boot** and **Watchdog** if you want the app to keep running.
 
 [Configuration reference](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](https://github.com/mneveroff/seplos-v3-rs485/blob/main/examples/dashboard.yaml)
+
+## Manual installation
+
+1. Open **Settings → Apps → Install app → ⋮ → Repositories**.
+2. Paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
+   Skip this step if the repository is already listed.
+3. Return to **Install app** and select **Seplos V3 USB (RS485)** under **Apps by @mneveroff**.
+4. Continue with [Install the app](#2-install-the-app).

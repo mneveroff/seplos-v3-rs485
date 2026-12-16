@@ -7,7 +7,7 @@
 
 See each pack’s charge, power, temperature and cell voltages through one USB-to-RS485 cable.
 
-[![Add the app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
+[![Open Seplos V3 USB (RS485) in Home Assistant](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=b7fb3282_seplos_v3_passive_mqtt&repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps)
 
 [Installation guide](#installation) · [Compatibility](#battery-compatibility) · [Dashboard YAML](examples/dashboard.yaml) · [Standalone Docker](#standalone-docker) · [HA Community](https://community.home-assistant.io/t/1039835)
 
@@ -29,12 +29,14 @@ If this helped you, you can [sponsor me on GitHub](https://github.com/sponsors/m
 Use **Home Assistant OS** with a running MQTT broker and the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/).
 If you need a broker, install **Mosquitto broker** from **Settings → Apps → Install app**, start it and confirm MQTT under **Settings → Devices & services**.
 
-1. [Add the app repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps) and confirm **Add**. To add it manually, open **Settings → Apps → Install app → ⋮ → Repositories**, paste `https://github.com/mneveroff/home-assistant-apps` and select **Add**.
-2. Open **Settings → Apps → Install app**, search for **Seplos V3 USB (RS485)** and select **Install**. Leave the MQTT host blank if you use the Mosquitto app.
+1. [Open Seplos V3 USB (RS485) in Home Assistant](https://my.home-assistant.io/redirect/supervisor_app/?app=b7fb3282_seplos_v3_passive_mqtt&repository_url=https%3A%2F%2Fgithub.com%2Fmneveroff%2Fhome-assistant-apps).
+   If asked to add the repository, select **Add**.
+2. Select **Install**.
+   Leave the MQTT host blank if you use the Mosquitto app.
 3. Connect the [USB-to-RS485 cable](#hardware) to the Home Assistant host. In **Configuration**, select the adapter that appeared when you plugged it in. Leave pack discovery on **auto**.
 4. Save and start the app. Check **Log** for all expected packs, then open **Settings → Devices & services → MQTT** and look for **Battery** and **Battery pack N**.
 
-[Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](examples/dashboard.yaml)
+[Manual installation](docs/install/README.md#manual-installation) · [Configuration guide](https://github.com/mneveroff/home-assistant-apps/blob/main/seplos/DOCS.md) · [Dashboard YAML](examples/dashboard.yaml)
 
 ## Battery Stack Card
 
