@@ -1,8 +1,25 @@
-# Reading a Seplos stack
+# Seplos USB examples
 
-The following examples use two fictional packs and the default MQTT topics.
-The [dashboard](dashboard.yaml) shows four packs by default.
-Change its expected count and remove the extra sections and chart series for a two-pack installation.
+[Choose a dashboard](../README.md#home-assistant-dashboard) · [Copy the YAML](https://raw.githubusercontent.com/mneveroff/seplos-v3-rs485/main/examples/dashboard.yaml) · [Install the dashboard](https://github.com/mneveroff/home-assistant-apps/tree/main/examples#install-a-dashboard)
+
+## Dashboard views
+
+The [Packs view](../docs/packs.png) shows how the batteries share the load.
+The Cells view marks the highest and lowest cells, including ties, and flags balancing cells.
+It reads the spread sensor’s attributes, so you can leave the individual cell sensors disabled.
+
+![Cell voltages in four numbered grids](../docs/cells.png)
+
+Trends shows the last 24 hours in five-minute intervals.
+Charge and power use averages.
+Temperature and spread use maxima to show short peaks.
+Allow time for Home Assistant to record statistics.
+
+![Charge, power, cell spread and temperature over a day](../docs/trends.png)
+
+## Reading a Seplos stack
+
+These MQTT examples use two fictional packs and the default topics.
 
 ## What does “online” mean?
 
