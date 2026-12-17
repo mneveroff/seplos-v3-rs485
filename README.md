@@ -1,6 +1,7 @@
 # Seplos V3 battery monitoring for Home Assistant over USB (RS485)
 
 [![HA apps release](https://img.shields.io/github/v/release/mneveroff/home-assistant-apps?include_prereleases&label=HA%20apps)](https://github.com/mneveroff/home-assistant-apps/releases)
+[![Reader tests](https://img.shields.io/github/actions/workflow/status/mneveroff/seplos-v3-rs485/test.yml?branch=main&event=push&label=tests)](https://github.com/mneveroff/seplos-v3-rs485/actions/workflows/test.yml)
 [![App image builds](https://img.shields.io/github/actions/workflow/status/mneveroff/home-assistant-apps/images.yml?event=push&label=app%20images)](https://github.com/mneveroff/home-assistant-apps/actions/workflows/images.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-mneveroff-ea4aaa)](https://github.com/sponsors/mneveroff)
